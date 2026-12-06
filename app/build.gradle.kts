@@ -16,8 +16,10 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        // Base URL backend (emulator Android -> localhost mesin host)
-        buildConfigField("String", "BASE_URL", "\"http://10.0.2.2:3000/api/v1/\"")
+        // Base URL backend, dapat diubah dari gradle.properties (apiBaseUrl)
+        val apiBaseUrl = (project.findProperty("apiBaseUrl") as String?)
+            ?: "http://192.168.0.106:3000/api/v1/"
+        buildConfigField("String", "BASE_URL", "\"$apiBaseUrl\"")
     }
 
     buildTypes {
