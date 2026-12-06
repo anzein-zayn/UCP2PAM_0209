@@ -51,6 +51,14 @@ fun AppNavigation(
         }
     }
 
+    // Jika token tidak valid/kadaluarsa, paksa logout (proteksi sesi)
+    LaunchedEffect(katalogState.error) {
+        val err = katalogState.error.orEmpty()
+        if (err.contains("Token", ignoreCase = true) || err.contains("Akses ditolak", ignoreCase = true)) {
+            authViewModel.logout()
+        }
+    }
+
     NavHost(navController = navController, startDestination = Routes.LOGIN) {
         composable(Routes.LOGIN) {
             LoginScreen(
