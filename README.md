@@ -14,27 +14,50 @@ Aplikasi mobile **TernakKU** untuk manajemen katalog ternak. Project ini mengint
 - Login (authentication) dengan JWT
 - CRUDS Katalog Hewan (Create, Read, Update, Delete, Search) — hanya bisa diakses setelah login (token JWT via middleware)
 - Penanganan state UI (loading/empty/error) dan sinkronisasi data setelah mutasi
+- Auto-logout bila token invalid/expired
 
 ## Cara Menjalankan
 
 ### 1) Backend (branch `backend`)
 1. Pindah ke branch backend: `git checkout backend`
 2. Install dependency: `npm install`
-3. Siapkan database MySQL (XAMPP) dan buat database sesuai `.env` (default: `ternak`)
-4. Salin `.env.example` menjadi `.env` lalu sesuaikan `DB_*` dan `JWT_SECRET`
-5. Jalankan server: `npm run dev` (atau `npm start`)
-6. API base: `http://localhost:3000/api/v1`
+3. Nyalakan **MySQL** dari XAMPP, lalu buat database: `ternak`
+   ```sql
+   CREATE DATABASE IF NOT EXISTS ternak;
+   ```
+4. Salin `.env.example` menjadi `.env` (default sudah cocok untuk XAMPP: user `root`, password kosong)
+5. (Opsional) Isi data contoh + akun demo:
+   ```
+   npm run seed
+   ```
+6. Jalankan server: `npm run dev` (atau `npm start`)
+7. Cek: `http://localhost:3000/health`
 
 ### 2) Mobile App (branch `main`)
-1. Buka project ini di **Android Studio**
-2. Pastikan `BASE_URL` di `app/build.gradle.kts` sesuai:
-   - Emulator Android: `http://10.0.2.2:3000/api/v1/`
-   - Device fisik (1 jaringan): `http://<IP-LAPTOP>:3000/api/v1/`
-3. Sync Gradle lalu Run
+1. Buka project ini di **Android Studio** (butuh JDK 17+; project ini sudah dikonfigurasi untuk AGP 9.4.1 / Gradle 9.9.2).
+2. Base URL diatur lewat `gradle.properties`:
+   ```properties
+   # HP fisik (satu Wi-Fi dengan laptop):
+   apiBaseUrl=http://192.168.0.106:3000/api/v1/
+   ```
+   Ganti `192.168.0.106` dengan IP LAN laptop kamu (`ipconfig`).
+   Untuk emulator gunakan `http://10.0.2.2:3000/api/v1/`.
+3. Sync Gradle lalu Run ke HP fisik (aktifkan USB debugging / wireless debugging).
 
-## Akun Uji
-- Daftar akun lewat endpoint `POST /api/v1/auth/register` (Postman), lalu login dari aplikasi.
+### 3) Akun Demo (hasil `npm run seed`)
+- Email: `demo@ternakku.com`
+- Password: `demo123`
+
+Atau daftar akun baru lewat Postman: `POST /api/v1/auth/register`
+(body: `username`, `email`, `password`), lalu login dari aplikasi.
+
+## Catatan Penting Saat Demo (HP Fisik)
+- HP dan laptop **harus terhubung ke Wi-Fi yang sama**.
+- Backend harus berjalan di laptop (`npm start`) dan Windows Firewall tidak memblokir port `3000`.
+- Pastikan IP laptop tidak berubah; kalau berubah, update `apiBaseUrl` di `gradle.properties` lalu rebuild.
+- APK debug: `app/build/outputs/apk/debug/app-debug.apk`
 
 ## Catatan Keamanan
 - Token JWT disimpan lokal (DataStore) dan dikirim sebagai `Authorization: Bearer <token>`.
 - Semua endpoint CRUDS hewan di backend dilindungi middleware autentikasi JWT.
+- `.env` tidak di-commit (lihat `.gitignore`), gunakan `.env.example` sebagai template.
