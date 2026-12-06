@@ -138,7 +138,7 @@ private fun HewanCard(hewan: Hewan, onEdit: () -> Unit, onDelete: () -> Unit) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(hewan.nama, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Text("${hewan.jenis} • ${hewan.status}", style = MaterialTheme.typography.bodyMedium)
-                    Text("Harga: Rp ${hewan.harga}", style = MaterialTheme.typography.bodySmall)
+                    Text("Harga: ${formatRupiah(hewan.harga)}", style = MaterialTheme.typography.bodySmall)
                     if (!hewan.tanggalLahir.isNullOrBlank()) {
                         Text("Lahir: ${hewan.tanggalLahir}", style = MaterialTheme.typography.bodySmall)
                     }
@@ -149,3 +149,4 @@ private fun HewanCard(hewan: Hewan, onEdit: () -> Unit, onDelete: () -> Unit) {
         }
     }
 }
+
