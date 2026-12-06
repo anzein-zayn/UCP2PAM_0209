@@ -1,6 +1,6 @@
 require('dotenv').config();
 const bcrypt = require('bcrypt');
-const { db } = require('../models');
+const { db } = require('../src/models');
 
 /**
  * Seed data contoh untuk demo UCP 2 PAM.
