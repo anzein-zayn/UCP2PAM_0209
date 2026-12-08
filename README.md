@@ -78,6 +78,11 @@ dan backend menolak aksi tersebut dengan **HTTP 403**.
 | `Account` | `User` | Data kredensial pengguna + `role` (`admin`/`user`) |
 | `Hewan` | `Katalog` | Data katalog hewan (nama, jenis, tanggal_lahir, harga, status) |
 
+## Dokumentasi API
+Koleksi Postman tersedia di branch `backend` pada folder
+`postman/TernakKU_UCP2PAM_0209.postman_collection.json` (memuat request CRUD,
+contoh login admin/user, dan skenario uji 401/403).
+
 ## Penanganan Error Backend
 - Validasi input dengan `express-validator` (register, login, create/update hewan) → `400`.
 - Error terpusat: middleware `notFound` (`404`) dan `errorHandler` (`500`) mengembalikan JSON.

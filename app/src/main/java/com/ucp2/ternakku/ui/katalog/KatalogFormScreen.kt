@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import java.util.Calendar
+import java.util.TimeZone
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -35,11 +36,17 @@ fun KatalogFormScreen(
     val tanggalTampilan = if (state.tanggalLahir.isBlank()) "" else isoToDisplay(state.tanggalLahir)
 
     if (tampilkanDatePicker) {
-        // Batas maksimal tanggal: akhir hari ini (waktu lokal)
-        val batasHariIni = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, 23)
-            set(Calendar.MINUTE, 59)
-            set(Calendar.SECOND, 59)
+        // Batas maksimal tanggal: hari ini (DatePicker memakai epoch millis UTC),
+        // jadi batasnya disusun dalam zona UTC berdasarkan tanggal lokal perangkat.
+        val sekarang = Calendar.getInstance()
+        val batasHariIni = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+            clear()
+            set(
+                sekarang.get(Calendar.YEAR),
+                sekarang.get(Calendar.MONTH),
+                sekarang.get(Calendar.DAY_OF_MONTH),
+                23, 59, 59
+            )
             set(Calendar.MILLISECOND, 999)
         }.timeInMillis
 
