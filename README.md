@@ -38,9 +38,9 @@ Aplikasi mobile **TernakKU** untuk manajemen katalog ternak. Project ini mengint
 2. Base URL diatur lewat `gradle.properties`:
    ```properties
    # HP fisik (satu Wi-Fi dengan laptop):
-   apiBaseUrl=http://192.168.0.106:3000/api/v1/
+   apiBaseUrl=http://10.95.105.207:3000/api/v1/
    ```
-   Ganti `192.168.0.106` dengan IP LAN laptop kamu (`ipconfig`).
+   Ganti IP tersebut dengan IP LAN laptop kamu (cek dengan `ipconfig`).
    Untuk emulator gunakan `http://10.0.2.2:3000/api/v1/`.
 3. Sync Gradle lalu Run ke HP fisik (aktifkan USB debugging / wireless debugging).
 
