@@ -48,8 +48,8 @@ Aplikasi mobile **TernakKU** untuk manajemen katalog ternak. Project ini mengint
 - Email: `demo@ternakku.com`
 - Password: `demo123`
 
-Atau daftar akun baru lewat Postman: `POST /api/v1/auth/register`
-(body: `username`, `email`, `password`), lalu login dari aplikasi.
+Atau daftar akun baru langsung dari aplikasi melalui tautan
+**"Belum punya akun? Daftar di sini"** pada halaman login.
 
 ## Catatan Penting Saat Demo (HP Fisik)
 - HP dan laptop **harus terhubung ke Wi-Fi yang sama**.

@@ -12,12 +12,14 @@ import androidx.navigation.compose.rememberNavController
 import com.ucp2.ternakku.ui.auth.AuthUiState
 import com.ucp2.ternakku.ui.auth.AuthViewModel
 import com.ucp2.ternakku.ui.auth.LoginScreen
+import com.ucp2.ternakku.ui.auth.RegisterScreen
 import com.ucp2.ternakku.ui.katalog.KatalogFormScreen
 import com.ucp2.ternakku.ui.katalog.KatalogListScreen
 import com.ucp2.ternakku.ui.katalog.KatalogViewModel
 
 object Routes {
     const val LOGIN = "login"
+    const val REGISTER = "register"
     const val LIST = "katalog_list"
     const val FORM = "katalog_form"
 }
@@ -65,7 +67,22 @@ fun AppNavigation(
                 state = authState,
                 onEmailChange = authViewModel::onEmailChange,
                 onPasswordChange = authViewModel::onPasswordChange,
-                onLogin = authViewModel::login
+                onLogin = authViewModel::login,
+                onGoToRegister = { navController.navigate(Routes.REGISTER) }
+            )
+        }
+
+        composable(Routes.REGISTER) {
+            RegisterScreen(
+                state = authState,
+                onUsernameChange = authViewModel::onRegisterUsernameChange,
+                onEmailChange = authViewModel::onRegisterEmailChange,
+                onPasswordChange = authViewModel::onRegisterPasswordChange,
+                onConfirmChange = authViewModel::onRegisterConfirmChange,
+                onRegister = {
+                    authViewModel.register(onSuccess = { navController.popBackStack() })
+                },
+                onBack = { navController.popBackStack() }
             )
         }
 

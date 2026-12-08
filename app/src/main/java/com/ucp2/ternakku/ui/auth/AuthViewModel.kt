@@ -18,7 +18,12 @@ data class AuthUiState(
     val isLoggedIn: Boolean = false,
     val username: String = "",
     val error: String? = null,
-    val message: String? = null
+    val message: String? = null,
+    // form register
+    val registerUsername: String = "",
+    val registerEmail: String = "",
+    val registerPassword: String = "",
+    val registerConfirm: String = ""
 )
 
 class AuthViewModel(
@@ -48,6 +53,55 @@ class AuthViewModel(
 
     fun onEmailChange(v: String) = _uiState.update { it.copy(email = v, error = null) }
     fun onPasswordChange(v: String) = _uiState.update { it.copy(password = v, error = null) }
+
+    // ---------- Register ----------
+    fun onRegisterUsernameChange(v: String) = _uiState.update { it.copy(registerUsername = v, error = null) }
+    fun onRegisterEmailChange(v: String) = _uiState.update { it.copy(registerEmail = v, error = null) }
+    fun onRegisterPasswordChange(v: String) = _uiState.update { it.copy(registerPassword = v, error = null) }
+    fun onRegisterConfirmChange(v: String) = _uiState.update { it.copy(registerConfirm = v, error = null) }
+
+    fun register(onSuccess: () -> Unit) {
+        val s = _uiState.value
+        val username = s.registerUsername.trim()
+        val email = s.registerEmail.trim()
+        val password = s.registerPassword
+
+        val pesanError = when {
+            username.length < 3 -> "Username minimal 3 karakter"
+            username.contains(' ') -> "Username tidak boleh mengandung spasi"
+            email.isBlank() -> "Email wajib diisi"
+            !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches() -> "Format email salah"
+            password.length < 8 -> "Password minimal 8 karakter"
+            password != s.registerConfirm -> "Konfirmasi password tidak sama"
+            else -> null
+        }
+        if (pesanError != null) {
+            _uiState.update { it.copy(error = pesanError) }
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, error = null, message = null) }
+            val result = repository.register(username, email, password)
+            result.onSuccess { body ->
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        message = body.message ?: "Registrasi berhasil, silakan login",
+                        password = "",
+                        registerUsername = "",
+                        registerEmail = "",
+                        registerPassword = "",
+                        registerConfirm = "",
+                        error = null
+                    )
+                }
+                onSuccess()
+            }.onFailure { e ->
+                _uiState.update { it.copy(isLoading = false, error = e.message ?: "Registrasi gagal") }
+            }
+        }
+    }
 
     fun login() {
         val s = _uiState.value

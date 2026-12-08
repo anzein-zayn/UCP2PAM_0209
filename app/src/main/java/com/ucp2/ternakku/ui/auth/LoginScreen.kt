@@ -15,7 +15,8 @@ fun LoginScreen(
     state: AuthUiState,
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
-    onLogin: () -> Unit
+    onLogin: () -> Unit,
+    onGoToRegister: () -> Unit
 ) {
     Box(
         modifier = Modifier
@@ -56,6 +57,11 @@ fun LoginScreen(
                 Text(state.error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
 
+            if (state.message != null) {
+                Spacer(Modifier.height(12.dp))
+                Text(state.message, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
+            }
+
             Spacer(Modifier.height(20.dp))
             Button(
                 onClick = onLogin,
@@ -69,9 +75,14 @@ fun LoginScreen(
                 }
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(8.dp))
+            TextButton(onClick = onGoToRegister) {
+                Text("Belum punya akun? Daftar di sini")
+            }
+
+            Spacer(Modifier.height(8.dp))
             Text(
-                "Gunakan akun yang sudah terdaftar di backend (endpoint /auth/register).",
+                "Setelah mendaftar, gunakan email dan password yang sama untuk login.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
             )
