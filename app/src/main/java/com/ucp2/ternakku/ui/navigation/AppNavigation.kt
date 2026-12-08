@@ -93,6 +93,7 @@ fun AppNavigation(
             KatalogFormScreen(
                 state = katalogState,
                 onNamaChange = katalogViewModel::onNamaChange,
+                onJenisPilihanChange = katalogViewModel::onJenisPilihanChange,
                 onJenisChange = katalogViewModel::onJenisChange,
                 onTanggalLahirChange = katalogViewModel::onTanggalLahirChange,
                 onHargaChange = katalogViewModel::onHargaChange,

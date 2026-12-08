@@ -20,6 +20,7 @@ data class KatalogUiState(
     // form state
     val formId: Int? = null,
     val nama: String = "",
+    val jenisPilihan: String = "",
     val jenis: String = "",
     val tanggalLahir: String = "",
     val harga: String = "",
@@ -63,13 +64,23 @@ class KatalogViewModel(
 
     // ---------- Form ----------
     fun startCreate() = _uiState.update {
-        it.copy(formId = null, nama = "", jenis = "", tanggalLahir = "", harga = "", status = "tersedia", error = null)
+        it.copy(
+            formId = null,
+            nama = "",
+            jenisPilihan = "",
+            jenis = "",
+            tanggalLahir = "",
+            harga = "",
+            status = "tersedia",
+            error = null
+        )
     }
 
     fun startEdit(hewan: Hewan) = _uiState.update {
         it.copy(
             formId = hewan.id,
             nama = hewan.nama,
+            jenisPilihan = if (hewan.jenis in JENIS_HEWAN_OPTIONS) hewan.jenis else JENIS_LAINNYA,
             jenis = hewan.jenis,
             tanggalLahir = hewan.tanggalLahir ?: "",
             harga = hewan.harga.toString(),
@@ -79,6 +90,15 @@ class KatalogViewModel(
     }
 
     fun onNamaChange(v: String) = _uiState.update { it.copy(nama = v) }
+
+    fun onJenisPilihanChange(v: String) = _uiState.update {
+        if (v == JENIS_LAINNYA) {
+            it.copy(jenisPilihan = v, jenis = "")
+        } else {
+            it.copy(jenisPilihan = v, jenis = v)
+        }
+    }
+
     fun onJenisChange(v: String) = _uiState.update { it.copy(jenis = v) }
     fun onTanggalLahirChange(v: String) = _uiState.update { it.copy(tanggalLahir = v) }
     fun onHargaChange(v: String) = _uiState.update { it.copy(harga = v.filter { c -> c.isDigit() }) }
@@ -87,15 +107,23 @@ class KatalogViewModel(
     fun save(onSuccess: () -> Unit) {
         val s = _uiState.value
         val hargaInt = s.harga.toIntOrNull()
-        if (s.nama.isBlank() || s.jenis.isBlank() || hargaInt == null) {
-            _uiState.update { it.copy(error = "Nama, jenis, dan harga wajib diisi dengan benar") }
+        val pesanError = when {
+            s.nama.isBlank() -> "Nama hewan wajib diisi"
+            s.jenisPilihan.isBlank() -> "Jenis hewan wajib dipilih"
+            s.jenis.isBlank() -> "Jenis hewan wajib diisi"
+            s.tanggalLahir.isBlank() -> "Tanggal lahir wajib dipilih"
+            hargaInt == null -> "Harga wajib diisi dengan angka"
+            else -> null
+        }
+        if (pesanError != null) {
+            _uiState.update { it.copy(error = pesanError) }
             return
         }
         val req = HewanRequest(
             nama = s.nama.trim(),
             jenis = s.jenis.trim(),
-            tanggalLahir = s.tanggalLahir.ifBlank { null },
-            harga = hargaInt,
+            tanggalLahir = s.tanggalLahir,
+            harga = hargaInt!!,
             status = s.status
         )
         viewModelScope.launch {
