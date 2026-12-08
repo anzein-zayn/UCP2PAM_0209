@@ -14,3 +14,8 @@ exports.register = [
   body('email').isEmail().withMessage('Format email salah').normalizeEmail(),
   body('password').isLength({ min: 8 }).withMessage('Password minimal 8 karakter'),
 ];
+
+exports.login = [
+  body('email').isEmail().withMessage('Format email salah').normalizeEmail(),
+  body('password').notEmpty().withMessage('Password wajib diisi'),
+];

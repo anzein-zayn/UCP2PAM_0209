@@ -33,7 +33,8 @@ class AuthService {
       const user = await db.Account.create({
         username: data.username,
         email: data.email,
-        password: hashedPassword
+        password: hashedPassword,
+        role: 'user'
       }, { transaction: t });
 
       await t.commit();
@@ -55,14 +56,22 @@ class AuthService {
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) throw new Error('Password salah');
 
-    // Buat Token JWT
+    // Buat Token JWT (memuat role untuk kebutuhan authorization)
     const token = jwt.sign(
-      { id: user.id, username: user.username },
+      { id: user.id, username: user.username, role: user.role },
       process.env.JWT_SECRET,
       { expiresIn: '1d' }
     );
 
-    return { token, user: { id: user.id, username: user.username } };
+    return {
+      token,
+      user: {
+        id: user.id,
+        username: user.username,
+        email: user.email,
+        role: user.role
+      }
+    };
   }
 }
 

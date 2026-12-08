@@ -1,6 +1,7 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database');
 
+// Model Hewan = tabel "Katalog" pada ketentuan (data katalog hewan)
 const Hewan = sequelize.define('Hewan', {
   id: {
     type: DataTypes.INTEGER,
@@ -16,8 +17,8 @@ const Hewan = sequelize.define('Hewan', {
     allowNull: false
   },
   tanggal_lahir: {
-    type: DataTypes.DATEONLY, 
-    allowNull: true 
+    type: DataTypes.DATEONLY,
+    allowNull: false
   },
   harga: {
     type: DataTypes.INTEGER,
@@ -27,6 +28,8 @@ const Hewan = sequelize.define('Hewan', {
     type: DataTypes.ENUM('tersedia', 'terjual'),
     defaultValue: 'tersedia'
   }
+}, {
+  tableName: 'Katalog'
 });
 
 module.exports = Hewan;

@@ -23,8 +23,37 @@ const dataHewan = [
 const akunDemo = {
   username: 'demo',
   email: 'demo@ternakku.com',
-  password: 'demo123'
+  password: 'demo123',
+  role: 'admin'
 };
+
+const akunPeternak = {
+  username: 'peternak',
+  email: 'peternak@ternakku.com',
+  password: 'peternak123',
+  role: 'user'
+};
+
+async function pastikanAkun(akun) {
+  const existing = await db.Account.findOne({ where: { email: akun.email } });
+  const hash = await bcrypt.hash(akun.password, 10);
+
+  if (!existing) {
+    await db.Account.create({
+      username: akun.username,
+      email: akun.email,
+      password: hash,
+      role: akun.role
+    });
+    console.log(`Akun dibuat -> ${akun.email} | role: ${akun.role} | password: ${akun.password}`);
+    return;
+  }
+
+  existing.role = akun.role;
+  existing.password = hash;
+  await existing.save();
+  console.log(`Akun diperbarui -> ${akun.email} | role: ${akun.role} | password: ${akun.password}`);
+}
 
 (async () => {
   try {
@@ -41,19 +70,9 @@ const akunDemo = {
       console.log(`Katalog sudah berisi ${jumlahHewan} data, seed hewan dilewati.`);
     }
 
-    // Seed akun demo (untuk login saat presentasi)
-    const akun = await db.Account.findOne({ where: { email: akunDemo.email } });
-    if (!akun) {
-      const hash = await bcrypt.hash(akunDemo.password, 10);
-      await db.Account.create({
-        username: akunDemo.username,
-        email: akunDemo.email,
-        password: hash
-      });
-      console.log(`Akun demo dibuat -> email: ${akunDemo.email} | password: ${akunDemo.password}`);
-    } else {
-      console.log('Akun demo sudah ada, dilewati.');
-    }
+    // Seed akun demo (admin untuk CRUD penuh, user untuk uji authorization)
+    await pastikanAkun(akunDemo);
+    await pastikanAkun(akunPeternak);
 
     console.log('Selesai.');
     process.exit(0);
