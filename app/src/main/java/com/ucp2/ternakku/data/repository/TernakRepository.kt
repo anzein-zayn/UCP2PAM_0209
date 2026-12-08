@@ -53,8 +53,21 @@ class TernakRepository {
                 Result.failure(Exception(msg ?: "Error ${response.code()}"))
             }
         } catch (e: Exception) {
-            Result.failure(Exception(e.message ?: "Gagal terhubung ke server"))
+            Result.failure(Exception(pesanGagalKoneksi(e)))
         }
+    }
+
+    /** Ubah error teknis menjadi pesan yang bisa dipahami pengguna. */
+    private fun pesanGagalKoneksi(e: Exception): String = when (e) {
+        is java.net.SocketTimeoutException ->
+            "Server tidak merespons (timeout). Pastikan laptop dan HP satu Wi-Fi, lalu coba lagi."
+        is java.net.ConnectException ->
+            "Tidak bisa terhubung ke server. Pastikan backend sudah jalan dan IP di gradle.properties benar."
+        is java.net.UnknownHostException ->
+            "Alamat server tidak dikenal. Periksa koneksi internet/Wi-Fi perangkat."
+        is java.io.IOException ->
+            "Koneksi ke server terputus. Periksa Wi-Fi lalu coba lagi."
+        else -> e.message ?: "Terjadi kesalahan saat menghubungi server"
     }
 
     private fun parseError(raw: String?): String? {

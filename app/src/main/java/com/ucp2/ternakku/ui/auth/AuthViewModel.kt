@@ -88,22 +88,26 @@ class AuthViewModel(
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null, message = null) }
-            val result = repository.register(username, email, password)
-            result.onSuccess { body ->
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        message = body.message ?: "Registrasi berhasil, silakan login",
-                        password = "",
-                        registerUsername = "",
-                        registerEmail = "",
-                        registerPassword = "",
-                        registerConfirm = "",
-                        error = null
-                    )
+            try {
+                val result = repository.register(username, email, password)
+                result.onSuccess { body ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            message = body.message ?: "Registrasi berhasil, silakan login",
+                            password = "",
+                            registerUsername = "",
+                            registerEmail = "",
+                            registerPassword = "",
+                            registerConfirm = "",
+                            error = null
+                        )
+                    }
+                    onSuccess()
+                }.onFailure { e ->
+                    _uiState.update { it.copy(isLoading = false, error = e.message ?: "Registrasi gagal") }
                 }
-                onSuccess()
-            }.onFailure { e ->
+            } catch (e: Exception) {
                 _uiState.update { it.copy(isLoading = false, error = e.message ?: "Registrasi gagal") }
             }
         }
@@ -117,24 +121,28 @@ class AuthViewModel(
         }
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null, message = null) }
-            val result = repository.login(s.email.trim(), s.password)
-            result.onSuccess { body ->
-                val token = body.token.orEmpty()
-                val username = body.user?.username ?: s.email.substringBefore("@")
-                val role = body.user?.role ?: "user"
-                tokenStore.saveSession(token, username, role)
-                ApiClient.setTokenProvider { token }
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        isLoggedIn = true,
-                        username = username,
-                        role = role,
-                        password = "",
-                        message = body.message ?: "Login berhasil"
-                    )
+            try {
+                val result = repository.login(s.email.trim(), s.password)
+                result.onSuccess { body ->
+                    val token = body.token.orEmpty()
+                    val username = body.user?.username ?: s.email.substringBefore("@")
+                    val role = body.user?.role ?: "user"
+                    tokenStore.saveSession(token, username, role)
+                    ApiClient.setTokenProvider { token }
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            isLoggedIn = true,
+                            username = username,
+                            role = role,
+                            password = "",
+                            message = body.message ?: "Login berhasil"
+                        )
+                    }
+                }.onFailure { e ->
+                    _uiState.update { it.copy(isLoading = false, error = e.message ?: "Login gagal") }
                 }
-            }.onFailure { e ->
+            } catch (e: Exception) {
                 _uiState.update { it.copy(isLoading = false, error = e.message ?: "Login gagal") }
             }
         }
