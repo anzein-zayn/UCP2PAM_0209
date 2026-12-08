@@ -90,6 +90,7 @@ fun AppNavigation(
             KatalogListScreen(
                 state = katalogState,
                 username = authState.username.ifBlank { "User" },
+                bolehUbah = authState.role == "admin",
                 onSearchChange = katalogViewModel::onSearchChange,
                 onRefresh = katalogViewModel::loadHewan,
                 onAdd = {

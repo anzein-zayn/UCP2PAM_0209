@@ -23,6 +23,7 @@ import com.ucp2.ternakku.data.model.Hewan
 fun KatalogListScreen(
     state: KatalogUiState,
     username: String,
+    bolehUbah: Boolean,
     onSearchChange: (String) -> Unit,
     onRefresh: () -> Unit,
     onAdd: () -> Unit,
@@ -71,7 +72,9 @@ fun KatalogListScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onAdd) { Icon(Icons.Default.Add, contentDescription = "Tambah") }
+            if (bolehUbah) {
+                FloatingActionButton(onClick = onAdd) { Icon(Icons.Default.Add, contentDescription = "Tambah") }
+            }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
@@ -89,6 +92,21 @@ fun KatalogListScreen(
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 singleLine = true
             )
+            if (!bolehUbah) {
+                Spacer(Modifier.height(8.dp))
+                Surface(
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    shape = MaterialTheme.shapes.small,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        "Anda masuk sebagai pengguna biasa (read-only). Menambah, mengubah, dan menghapus data hanya bisa dilakukan admin.",
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(10.dp)
+                    )
+                }
+            }
+
             Spacer(Modifier.height(12.dp))
 
             when {
@@ -119,6 +137,7 @@ fun KatalogListScreen(
                         items(state.filteredItems, key = { it.id ?: it.hashCode() }) { hewan ->
                             HewanCard(
                                 hewan = hewan,
+                                bolehUbah = bolehUbah,
                                 onEdit = { onEdit(hewan) },
                                 onDelete = { hewan.id?.let { confirmDeleteId = it } }
                             )
@@ -131,7 +150,7 @@ fun KatalogListScreen(
 }
 
 @Composable
-private fun HewanCard(hewan: Hewan, onEdit: () -> Unit, onDelete: () -> Unit) {
+private fun HewanCard(hewan: Hewan, bolehUbah: Boolean, onEdit: () -> Unit, onDelete: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -140,11 +159,13 @@ private fun HewanCard(hewan: Hewan, onEdit: () -> Unit, onDelete: () -> Unit) {
                     Text("${hewan.jenis} • ${hewan.status}", style = MaterialTheme.typography.bodyMedium)
                     Text("Harga: ${formatRupiah(hewan.harga)}", style = MaterialTheme.typography.bodySmall)
                     if (!hewan.tanggalLahir.isNullOrBlank()) {
-                        Text("Lahir: ${hewan.tanggalLahir}", style = MaterialTheme.typography.bodySmall)
+                        Text("Lahir: ${isoToDisplay(hewan.tanggalLahir)}", style = MaterialTheme.typography.bodySmall)
                     }
                 }
-                IconButton(onClick = onEdit) { Icon(Icons.Default.Edit, contentDescription = "Edit") }
-                IconButton(onClick = onDelete) { Icon(Icons.Default.Delete, contentDescription = "Hapus", tint = MaterialTheme.colorScheme.error) }
+                if (bolehUbah) {
+                    IconButton(onClick = onEdit) { Icon(Icons.Default.Edit, contentDescription = "Edit") }
+                    IconButton(onClick = onDelete) { Icon(Icons.Default.Delete, contentDescription = "Hapus", tint = MaterialTheme.colorScheme.error) }
+                }
             }
         }
     }

@@ -17,6 +17,7 @@ data class AuthUiState(
     val isLoading: Boolean = false,
     val isLoggedIn: Boolean = false,
     val username: String = "",
+    val role: String = "",
     val error: String? = null,
     val message: String? = null,
     // form register
@@ -47,6 +48,11 @@ class AuthViewModel(
         viewModelScope.launch {
             tokenStore.username.collect { name ->
                 if (!name.isNullOrBlank()) _uiState.update { it.copy(username = name) }
+            }
+        }
+        viewModelScope.launch {
+            tokenStore.role.collect { role ->
+                if (!role.isNullOrBlank()) _uiState.update { it.copy(role = role) }
             }
         }
     }
@@ -115,13 +121,15 @@ class AuthViewModel(
             result.onSuccess { body ->
                 val token = body.token.orEmpty()
                 val username = body.user?.username ?: s.email.substringBefore("@")
-                tokenStore.saveSession(token, username)
+                val role = body.user?.role ?: "user"
+                tokenStore.saveSession(token, username, role)
                 ApiClient.setTokenProvider { token }
                 _uiState.update {
                     it.copy(
                         isLoading = false,
                         isLoggedIn = true,
                         username = username,
+                        role = role,
                         password = "",
                         message = body.message ?: "Login berhasil"
                     )

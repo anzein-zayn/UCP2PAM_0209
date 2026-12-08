@@ -11,8 +11,10 @@ Aplikasi mobile **TernakKU** untuk manajemen katalog ternak. Project ini mengint
 - `backend` : source code RESTful backend
 
 ## Fitur
-- Login (authentication) dengan JWT
-- CRUDS Katalog Hewan (Create, Read, Update, Delete, Search) — hanya bisa diakses setelah login (token JWT via middleware)
+- Login (authentication) dengan JWT dan halaman **Daftar Akun**
+- CRUDS Katalog Hewan (Create, Read, Update, Delete, Search)
+- **Dua lapis keamanan**: *authentication* (token JWT wajib di semua endpoint katalog) dan *authorization* berbasis role (hanya `admin` yang boleh tambah/ubah/hapus; `user` hanya membaca)
+- Form katalog: **jenis hewan memakai dropdown** (Sapi, Kambing, Domba, Ayam, Bebek, Kerbau, Kelinci, atau "Lainnya" untuk isian manual) dan **tanggal lahir memakai date picker** dengan batas maksimal hari ini
 - Penanganan state UI (loading/empty/error) dan sinkronisasi data setelah mutasi
 - Auto-logout bila token invalid/expired
 
@@ -38,18 +40,22 @@ Aplikasi mobile **TernakKU** untuk manajemen katalog ternak. Project ini mengint
 2. Base URL diatur lewat `gradle.properties`:
    ```properties
    # HP fisik (satu Wi-Fi dengan laptop):
-   apiBaseUrl=http://10.95.105.207:3000/api/v1/
+   apiBaseUrl=http://10.104.181.207:3000/api/v1/
    ```
    Ganti IP tersebut dengan IP LAN laptop kamu (cek dengan `ipconfig`).
    Untuk emulator gunakan `http://10.0.2.2:3000/api/v1/`.
 3. Sync Gradle lalu Run ke HP fisik (aktifkan USB debugging / wireless debugging).
 
 ### 3) Akun Demo (hasil `npm run seed`)
-- Email: `demo@ternakku.com`
-- Password: `demo123`
 
-Atau daftar akun baru langsung dari aplikasi melalui tautan
-**"Belum punya akun? Daftar di sini"** pada halaman login.
+| Role | Email | Password | Hak akses |
+|---|---|---|---|
+| `admin` | `demo@ternakku.com` | `demo123` | Lihat + tambah + ubah + hapus katalog |
+| `user` | `peternak@ternakku.com` | `peternak123` | Hanya melihat katalog (read-only) |
+
+Akun yang didaftarkan sendiri lewat halaman **Daftar Akun** otomatis mendapat role `user`.
+Gunakan akun `peternak` untuk mendemokan authorization: tombol tambah/ubah/hapus akan hilang
+dan backend menolak aksi tersebut dengan **HTTP 403**.
 
 ## Catatan Penting Saat Demo (HP Fisik)
 - HP dan laptop **harus terhubung ke Wi-Fi yang sama**.
@@ -59,5 +65,21 @@ Atau daftar akun baru langsung dari aplikasi melalui tautan
 
 ## Catatan Keamanan
 - Token JWT disimpan lokal (DataStore) dan dikirim sebagai `Authorization: Bearer <token>`.
-- Semua endpoint CRUDS hewan di backend dilindungi middleware autentikasi JWT.
+- **Layer 1 – Authentication**: seluruh endpoint CRUDS hewan dilindungi middleware JWT
+  (`401` bila token tidak ada, `403` bila token tidak valid/kadaluarsa).
+- **Layer 2 – Authorization**: middleware `authorize('admin')` membatasi aksi tulis
+  (POST/PUT/DELETE) hanya untuk role `admin`; role `user` mendapat `403`.
+- Token JWT memuat `id`, `username`, dan `role` sehingga hak akses tidak bisa ditentukan dari sisi aplikasi saja.
 - `.env` tidak di-commit (lihat `.gitignore`), gunakan `.env.example` sebagai template.
+
+## Struktur Database
+| Model (Sequelize) | Nama tabel | Keterangan |
+|---|---|---|
+| `Account` | `User` | Data kredensial pengguna + `role` (`admin`/`user`) |
+| `Hewan` | `Katalog` | Data katalog hewan (nama, jenis, tanggal_lahir, harga, status) |
+
+## Penanganan Error Backend
+- Validasi input dengan `express-validator` (register, login, create/update hewan) → `400`.
+- Error terpusat: middleware `notFound` (`404`) dan `errorHandler` (`500`) mengembalikan JSON.
+- Operasi create/update/delete memakai transaksi Sequelize.
+- Aplikasi menampilkan pesan error dari backend melalui snackbar dan melakukan auto-logout saat sesi berakhir.

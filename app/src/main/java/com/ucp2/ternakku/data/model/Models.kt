@@ -17,7 +17,8 @@ data class RegisterRequest(
 data class UserDto(
     val id: String? = null,
     val username: String? = null,
-    val email: String? = null
+    val email: String? = null,
+    val role: String? = null
 )
 
 data class LoginResponse(
