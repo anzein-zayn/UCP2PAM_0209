@@ -2,9 +2,12 @@ package com.ucp2.ternakku.ui.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ucp2.ternakku.R
 import com.ucp2.ternakku.data.local.TokenStore
 import com.ucp2.ternakku.data.remote.ApiClient
 import com.ucp2.ternakku.data.repository.TernakRepository
+import com.ucp2.ternakku.ui.common.UiText
+import com.ucp2.ternakku.ui.common.toUiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,8 +21,8 @@ data class AuthUiState(
     val isLoggedIn: Boolean = false,
     val username: String = "",
     val role: String = "",
-    val error: String? = null,
-    val message: String? = null,
+    val error: UiText? = null,
+    val message: UiText? = null,
     // form register
     val registerUsername: String = "",
     val registerEmail: String = "",
@@ -73,12 +76,12 @@ class AuthViewModel(
         val password = s.registerPassword
 
         val pesanError = when {
-            username.length < 3 -> "Username minimal 3 karakter"
-            username.contains(' ') -> "Username tidak boleh mengandung spasi"
-            email.isBlank() -> "Email wajib diisi"
-            !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches() -> "Format email salah"
-            password.length < 8 -> "Password minimal 8 karakter"
-            password != s.registerConfirm -> "Konfirmasi password tidak sama"
+            username.length < 3 -> UiText.res(R.string.error_username_min)
+            username.contains(' ') -> UiText.res(R.string.error_username_space)
+            email.isBlank() -> UiText.res(R.string.error_email_required)
+            !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches() -> UiText.res(R.string.error_email_invalid)
+            password.length < 8 -> UiText.res(R.string.error_password_min)
+            password != s.registerConfirm -> UiText.res(R.string.error_confirm_mismatch)
             else -> null
         }
         if (pesanError != null) {
@@ -88,27 +91,28 @@ class AuthViewModel(
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null, message = null) }
-            try {
-                val result = repository.register(username, email, password)
-                result.onSuccess { body ->
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            message = body.message ?: "Registrasi berhasil, silakan login",
-                            password = "",
-                            registerUsername = "",
-                            registerEmail = "",
-                            registerPassword = "",
-                            registerConfirm = "",
-                            error = null
-                        )
-                    }
-                    onSuccess()
-                }.onFailure { e ->
-                    _uiState.update { it.copy(isLoading = false, error = e.message ?: "Registrasi gagal") }
+            val result = repository.register(username, email, password)
+            result.onSuccess { body ->
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        message = body.message?.let(UiText::dynamic) ?: UiText.res(R.string.success_register),
+                        password = "",
+                        registerUsername = "",
+                        registerEmail = "",
+                        registerPassword = "",
+                        registerConfirm = "",
+                        error = null
+                    )
                 }
-            } catch (e: Exception) {
-                _uiState.update { it.copy(isLoading = false, error = e.message ?: "Registrasi gagal") }
+                onSuccess()
+            }.onFailure { e ->
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        error = e.toUiText()
+                    )
+                }
             }
         }
     }
@@ -116,34 +120,35 @@ class AuthViewModel(
     fun login() {
         val s = _uiState.value
         if (s.email.isBlank() || s.password.isBlank()) {
-            _uiState.update { it.copy(error = "Email dan password wajib diisi") }
+            _uiState.update { it.copy(error = UiText.res(R.string.error_email_password_required)) }
             return
         }
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null, message = null) }
-            try {
-                val result = repository.login(s.email.trim(), s.password)
-                result.onSuccess { body ->
-                    val token = body.token.orEmpty()
-                    val username = body.user?.username ?: s.email.substringBefore("@")
-                    val role = body.user?.role ?: "user"
-                    tokenStore.saveSession(token, username, role)
-                    ApiClient.setTokenProvider { token }
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            isLoggedIn = true,
-                            username = username,
-                            role = role,
-                            password = "",
-                            message = body.message ?: "Login berhasil"
-                        )
-                    }
-                }.onFailure { e ->
-                    _uiState.update { it.copy(isLoading = false, error = e.message ?: "Login gagal") }
+            val result = repository.login(s.email.trim(), s.password)
+            result.onSuccess { body ->
+                val token = body.token.orEmpty()
+                val username = body.user?.username ?: s.email.substringBefore("@")
+                val role = body.user?.role ?: "user"
+                tokenStore.saveSession(token, username, role)
+                ApiClient.setTokenProvider { token }
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        isLoggedIn = true,
+                        username = username,
+                        role = role,
+                        password = "",
+                        message = body.message?.let(UiText::dynamic) ?: UiText.res(R.string.success_login)
+                    )
                 }
-            } catch (e: Exception) {
-                _uiState.update { it.copy(isLoading = false, error = e.message ?: "Login gagal") }
+            }.onFailure { e ->
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        error = e.toUiText()
+                    )
+                }
             }
         }
     }

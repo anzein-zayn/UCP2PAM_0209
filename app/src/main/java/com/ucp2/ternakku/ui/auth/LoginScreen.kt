@@ -3,12 +3,16 @@ package com.ucp2.ternakku.ui.auth
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.ucp2.ternakku.BuildConfig
+import com.ucp2.ternakku.R
+import com.ucp2.ternakku.ui.common.asString
 
 @Composable
 fun LoginScreen(
@@ -28,15 +32,22 @@ fun LoginScreen(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("TernakKU", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+            Text(
+                stringResource(R.string.app_name),
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
             Spacer(Modifier.height(4.dp))
-            Text("Masuk untuk mengelola katalog ternak", style = MaterialTheme.typography.bodyMedium)
+            Text(
+                stringResource(R.string.login_subtitle),
+                style = MaterialTheme.typography.bodyMedium
+            )
             Spacer(Modifier.height(32.dp))
 
             OutlinedTextField(
                 value = state.email,
                 onValueChange = onEmailChange,
-                label = { Text("Email") },
+                label = { Text(stringResource(R.string.label_email)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
@@ -45,7 +56,7 @@ fun LoginScreen(
             OutlinedTextField(
                 value = state.password,
                 onValueChange = onPasswordChange,
-                label = { Text("Password") },
+                label = { Text(stringResource(R.string.label_password)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 visualTransformation = PasswordVisualTransformation(),
@@ -60,7 +71,7 @@ fun LoginScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        state.error,
+                        state.error.asString(),
                         color = MaterialTheme.colorScheme.onErrorContainer,
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(10.dp)
@@ -76,7 +87,7 @@ fun LoginScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        state.message,
+                        state.message.asString(),
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(10.dp)
@@ -91,27 +102,31 @@ fun LoginScreen(
                 modifier = Modifier.fillMaxWidth().height(48.dp)
             ) {
                 if (state.isLoading) {
-                    CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(22.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
                 } else {
-                    Text("Login")
+                    Text(stringResource(R.string.btn_login))
                 }
             }
 
             Spacer(Modifier.height(8.dp))
             TextButton(onClick = onGoToRegister) {
-                Text("Belum punya akun? Daftar di sini")
+                Text(stringResource(R.string.register_prompt))
             }
 
             Spacer(Modifier.height(8.dp))
             Text(
-                "Setelah mendaftar, gunakan email dan password yang sama untuk login.",
+                stringResource(R.string.login_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
             )
 
             Spacer(Modifier.height(6.dp))
             Text(
-                "Server: ${com.ucp2.ternakku.BuildConfig.BASE_URL}",
+                stringResource(R.string.server_label, BuildConfig.BASE_URL),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
             )

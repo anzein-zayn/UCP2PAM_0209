@@ -1,3 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Umum -->
     <string name="app_name">TernakKU</string>
+    <string name="default_username">User</string>
+    <string name="server_label">Server: %1$s</string>
+
+    <!-- Login -->
+    <string name="login_subtitle">Masuk untuk mengelola katalog ternak</string>
+    <string name="label_email">Email</string>
+    <string name="label_password">Password</string>
+    <string name="btn_login">Login</string>
+    <string name="register_prompt">Belum punya akun? Daftar di sini</string>
+    <string name="login_hint">Setelah mendaftar, gunakan email dan password yang sama untuk login.</string>
+
+    <!-- Register -->
+    <string name="register_title">Daftar Akun</string>
+    <string name="register_heading">Buat akun TernakKU</string>
+    <string name="register_subtitle">Akun ini dipakai untuk masuk ke aplikasi.</string>
+    <string name="label_username">Username</string>
+    <string name="hint_username">Minimal 3 karakter, tanpa spasi</string>
+    <string name="hint_password_min">Minimal 8 karakter</string>
+    <string name="label_confirm_password">Konfirmasi Password</string>
+    <string name="btn_register">Daftar</string>
+    <string name="login_prompt">Sudah punya akun? Kembali ke login</string>
+
+    <!-- Katalog list -->
+    <string name="katalog_title">Katalog Ternak</string>
+    <string name="katalog_greeting">Halo, %1$s</string>
+    <string name="cd_back">Kembali</string>
+    <string name="cd_refresh">Refresh</string>
+    <string name="cd_logout">Logout</string>
+    <string name="cd_add">Tambah</string>
+    <string name="search_hint">Cari nama / jenis / status</string>
+    <string name="read_only_notice">Anda masuk sebagai pengguna biasa (read-only). Menambah, mengubah, dan menghapus data hanya bisa dilakukan admin.</string>
+    <string name="empty_katalog">Belum ada data katalog hewan.</string>
+    <string name="btn_retry">Coba lagi</string>
+
+    <!-- Dialog hapus -->
+    <string name="dialog_delete_title">Hapus data</string>
+    <string name="dialog_delete_message">Yakin ingin menghapus data hewan ini?</string>
+    <string name="btn_delete">Hapus</string>
+    <string name="btn_cancel">Batal</string>
+
+    <!-- Kartu katalog -->
+    <string name="card_subtitle">%1$s • %2$s</string>
+    <string name="card_price">Harga: %1$s</string>
+    <string name="card_birth">Lahir: %1$s</string>
+    <string name="cd_edit">Edit</string>
+    <string name="cd_delete">Hapus</string>
+
+    <!-- Form katalog -->
+    <string name="form_title_add">Tambah Hewan</string>
+    <string name="form_title_edit">Edit Hewan</string>
+    <string name="label_nama_hewan">Nama hewan *</string>
+    <string name="label_jenis_hewan">Jenis hewan *</string>
+    <string name="hint_pilih_jenis">Pilih jenis</string>
+    <string name="label_jenis_lain">Tulis jenis hewan *</string>
+    <string name="hint_jenis_lain">Contoh: Kuda</string>
+    <string name="label_tanggal_lahir">Tanggal lahir *</string>
+    <string name="hint_tanggal">dd/mm/yyyy</string>
+    <string name="cd_pilih_tanggal">Pilih tanggal</string>
+    <string name="label_harga">Harga (Rp) *</string>
+    <string name="label_status">Status</string>
+    <string name="btn_save_changes">Simpan Perubahan</string>
+    <string name="btn_add_data">Tambah Data</string>
+    <string name="btn_pilih">Pilih</string>
+
+    <!-- Pilihan jenis hewan -->
+    <string name="jenis_sapi">Sapi</string>
+    <string name="jenis_kambing">Kambing</string>
+    <string name="jenis_domba">Domba</string>
+    <string name="jenis_ayam">Ayam</string>
+    <string name="jenis_bebek">Bebek</string>
+    <string name="jenis_kerbau">Kerbau</string>
+    <string name="jenis_kelinci">Kelinci</string>
+    <string name="jenis_lainnya">Lainnya</string>
+
+    <!-- Status hewan -->
+    <string name="status_tersedia">Tersedia</string>
+    <string name="status_terjual">Terjual</string>
+
+    <!-- Format -->
+    <string name="format_rupiah">Rp %1$s</string>
+
+    <!-- Pesan validasi -->
+    <string name="error_email_password_required">Email dan password wajib diisi</string>
+    <string name="error_username_min">Username minimal 3 karakter</string>
+    <string name="error_username_space">Username tidak boleh mengandung spasi</string>
+    <string name="error_email_required">Email wajib diisi</string>
+    <string name="error_email_invalid">Format email salah</string>
+    <string name="error_password_min">Password minimal 8 karakter</string>
+    <string name="error_confirm_mismatch">Konfirmasi password tidak sama</string>
+    <string name="error_name_required">Nama hewan wajib diisi</string>
+    <string name="error_jenis_required">Jenis hewan wajib dipilih</string>
+    <string name="error_jenis_manual_required">Jenis hewan wajib diisi</string>
+    <string name="error_tanggal_required">Tanggal lahir wajib dipilih</string>
+    <string name="error_harga_required">Harga wajib diisi dengan angka</string>
+
+    <!-- Pesan error jaringan/server -->
+    <string name="error_register_failed">Registrasi gagal</string>
+    <string name="error_login_failed">Login gagal</string>
+    <string name="error_load_failed">Gagal memuat data</string>
+    <string name="error_save_failed">Gagal menyimpan data</string>
+    <string name="error_delete_failed">Gagal menghapus data</string>
+    <string name="error_server">Terjadi kesalahan pada server</string>
+    <string name="error_network">Gagal terhubung ke server. Periksa koneksi dan alamat server.</string>
+    <string name="error_data_not_found">Data tidak ditemukan</string>
+    <string name="error_empty_response">Respons kosong dari server</string>
+    <string name="error_generic">Terjadi kesalahan</string>
+
+    <!-- Pesan sukses -->
+    <string name="success_register">Registrasi berhasil, silakan login</string>
+    <string name="success_login">Login berhasil</string>
+    <string name="success_add">Data berhasil ditambahkan</string>
+    <string name="success_update">Data berhasil diperbarui</string>
+    <string name="success_delete">Data berhasil dihapus</string>
 </resources>

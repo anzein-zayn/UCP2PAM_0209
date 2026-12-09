@@ -11,8 +11,11 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.ucp2.ternakku.R
+import com.ucp2.ternakku.ui.common.asString
 import java.util.Calendar
 import java.util.TimeZone
 
@@ -29,7 +32,7 @@ fun KatalogFormScreen(
     onSave: () -> Unit,
     onBack: () -> Unit
 ) {
-    val statusOptions = listOf("tersedia", "terjual")
+    val statusOptions = listOf(STATUS_TERSEDIA, STATUS_TERJUAL)
     var jenisExpanded by remember { mutableStateOf(false) }
     var tampilkanDatePicker by remember { mutableStateOf(false) }
 
@@ -70,10 +73,12 @@ fun KatalogFormScreen(
                         tampilkanDatePicker = false
                     },
                     enabled = datePickerState.selectedDateMillis != null
-                ) { Text("Pilih") }
+                ) { Text(stringResource(R.string.btn_pilih)) }
             },
             dismissButton = {
-                TextButton(onClick = { tampilkanDatePicker = false }) { Text("Batal") }
+                TextButton(onClick = { tampilkanDatePicker = false }) {
+                    Text(stringResource(R.string.btn_cancel))
+                }
             }
         ) {
             DatePicker(state = datePickerState)
@@ -83,9 +88,21 @@ fun KatalogFormScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (state.isEditMode) "Edit Hewan" else "Tambah Hewan") },
+                title = {
+                    Text(
+                        stringResource(
+                            if (state.isEditMode) R.string.form_title_edit
+                            else R.string.form_title_add
+                        )
+                    )
+                },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "Kembali") }
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            Icons.Default.ArrowBack,
+                            contentDescription = stringResource(R.string.cd_back)
+                        )
+                    }
                 }
             )
         }
@@ -101,7 +118,7 @@ fun KatalogFormScreen(
             OutlinedTextField(
                 value = state.nama,
                 onValueChange = onNamaChange,
-                label = { Text("Nama hewan *") },
+                label = { Text(stringResource(R.string.label_nama_hewan)) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
@@ -113,12 +130,14 @@ fun KatalogFormScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 OutlinedTextField(
-                    value = state.jenisPilihan,
+                    value = jenisPilihanLabel(state.jenisPilihan),
                     onValueChange = {},
                     readOnly = true,
-                    label = { Text("Jenis hewan *") },
-                    placeholder = { Text("Pilih jenis") },
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = jenisExpanded) },
+                    label = { Text(stringResource(R.string.label_jenis_hewan)) },
+                    placeholder = { Text(stringResource(R.string.hint_pilih_jenis)) },
+                    trailingIcon = {
+                        ExposedDropdownMenuDefaults.TrailingIcon(expanded = jenisExpanded)
+                    },
                     modifier = Modifier
                         .menuAnchor(MenuAnchorType.PrimaryNotEditable)
                         .fillMaxWidth()
@@ -127,15 +146,22 @@ fun KatalogFormScreen(
                     expanded = jenisExpanded,
                     onDismissRequest = { jenisExpanded = false }
                 ) {
-                    (JENIS_HEWAN_OPTIONS + JENIS_LAINNYA).forEach { option ->
+                    JENIS_HEWAN_OPTIONS.forEach { option ->
                         DropdownMenuItem(
-                            text = { Text(option) },
+                            text = { Text(stringResource(option.labelRes)) },
                             onClick = {
-                                onJenisPilihanChange(option)
+                                onJenisPilihanChange(option.value)
                                 jenisExpanded = false
                             }
                         )
                     }
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.jenis_lainnya)) },
+                        onClick = {
+                            onJenisPilihanChange(JENIS_LAINNYA)
+                            jenisExpanded = false
+                        }
+                    )
                 }
             }
 
@@ -144,8 +170,8 @@ fun KatalogFormScreen(
                 OutlinedTextField(
                     value = state.jenis,
                     onValueChange = onJenisChange,
-                    label = { Text("Tulis jenis hewan *") },
-                    placeholder = { Text("Contoh: Kuda") },
+                    label = { Text(stringResource(R.string.label_jenis_lain)) },
+                    placeholder = { Text(stringResource(R.string.hint_jenis_lain)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
@@ -157,10 +183,13 @@ fun KatalogFormScreen(
                     value = tanggalTampilan,
                     onValueChange = {},
                     readOnly = true,
-                    label = { Text("Tanggal lahir *") },
-                    placeholder = { Text("dd/mm/yyyy") },
+                    label = { Text(stringResource(R.string.label_tanggal_lahir)) },
+                    placeholder = { Text(stringResource(R.string.hint_tanggal)) },
                     trailingIcon = {
-                        Icon(Icons.Default.DateRange, contentDescription = "Pilih tanggal")
+                        Icon(
+                            Icons.Default.DateRange,
+                            contentDescription = stringResource(R.string.cd_pilih_tanggal)
+                        )
                     },
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -175,25 +204,32 @@ fun KatalogFormScreen(
             OutlinedTextField(
                 value = state.harga,
                 onValueChange = onHargaChange,
-                label = { Text("Harga (Rp) *") },
+                label = { Text(stringResource(R.string.label_harga)) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
             )
 
-            Text("Status", style = MaterialTheme.typography.labelLarge)
+            Text(
+                stringResource(R.string.label_status),
+                style = MaterialTheme.typography.labelLarge
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 statusOptions.forEach { option ->
                     FilterChip(
                         selected = state.status == option,
                         onClick = { onStatusChange(option) },
-                        label = { Text(option) }
+                        label = { Text(statusLabel(option)) }
                     )
                 }
             }
 
             if (state.error != null) {
-                Text(state.error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                Text(
+                    state.error.asString(),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall
+                )
             }
 
             Spacer(Modifier.height(8.dp))
@@ -209,7 +245,12 @@ fun KatalogFormScreen(
                         color = MaterialTheme.colorScheme.onPrimary
                     )
                 } else {
-                    Text(if (state.isEditMode) "Simpan Perubahan" else "Tambah Data")
+                    Text(
+                        stringResource(
+                            if (state.isEditMode) R.string.btn_save_changes
+                            else R.string.btn_add_data
+                        )
+                    )
                 }
             }
         }

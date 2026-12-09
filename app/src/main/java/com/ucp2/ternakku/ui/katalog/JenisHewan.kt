@@ -1,22 +1,34 @@
 package com.ucp2.ternakku.ui.katalog
 
+import androidx.annotation.StringRes
+import com.ucp2.ternakku.R
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
-/** Pilihan jenis hewan pada dropdown form katalog. */
-val JENIS_HEWAN_OPTIONS = listOf(
-    "Sapi",
-    "Kambing",
-    "Domba",
-    "Ayam",
-    "Bebek",
-    "Kerbau",
-    "Kelinci"
+/** Pilihan jenis hewan pada dropdown form katalog (label dari resources, value untuk API). */
+data class JenisHewanOption(
+    @param:StringRes val labelRes: Int,
+    val value: String
 )
 
-const val JENIS_LAINNYA = "Lainnya"
+val JENIS_HEWAN_OPTIONS = listOf(
+    JenisHewanOption(R.string.jenis_sapi, "Sapi"),
+    JenisHewanOption(R.string.jenis_kambing, "Kambing"),
+    JenisHewanOption(R.string.jenis_domba, "Domba"),
+    JenisHewanOption(R.string.jenis_ayam, "Ayam"),
+    JenisHewanOption(R.string.jenis_bebek, "Bebek"),
+    JenisHewanOption(R.string.jenis_kerbau, "Kerbau"),
+    JenisHewanOption(R.string.jenis_kelinci, "Kelinci")
+)
+
+/** Nilai internal untuk opsi "Lainnya" (label tampil diambil dari resources). */
+const val JENIS_LAINNYA = "__LAINNYA__"
+
+/** Nilai status yang dipakai API/database. */
+const val STATUS_TERSEDIA = "tersedia"
+const val STATUS_TERJUAL = "terjual"
 
 /**
  * Helpers tanggal.

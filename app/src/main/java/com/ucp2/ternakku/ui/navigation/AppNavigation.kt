@@ -4,11 +4,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.ucp2.ternakku.R
 import com.ucp2.ternakku.ui.auth.AuthUiState
 import com.ucp2.ternakku.ui.auth.AuthViewModel
 import com.ucp2.ternakku.ui.auth.LoginScreen
@@ -54,9 +56,8 @@ fun AppNavigation(
     }
 
     // Jika token tidak valid/kadaluarsa, paksa logout (proteksi sesi)
-    LaunchedEffect(katalogState.error) {
-        val err = katalogState.error.orEmpty()
-        if (err.contains("Token", ignoreCase = true) || err.contains("Akses ditolak", ignoreCase = true)) {
+    LaunchedEffect(katalogState.unauthorized) {
+        if (katalogState.unauthorized) {
             authViewModel.logout()
         }
     }
@@ -89,7 +90,7 @@ fun AppNavigation(
         composable(Routes.LIST) {
             KatalogListScreen(
                 state = katalogState,
-                username = authState.username.ifBlank { "User" },
+                username = authState.username.ifBlank { stringResource(R.string.default_username) },
                 bolehUbah = authState.role == "admin",
                 onSearchChange = katalogViewModel::onSearchChange,
                 onRefresh = katalogViewModel::loadHewan,

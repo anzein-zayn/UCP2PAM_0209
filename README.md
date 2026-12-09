@@ -18,6 +18,16 @@ Aplikasi mobile **TernakKU** untuk manajemen katalog ternak. Project ini mengint
 - Penanganan state UI (loading/empty/error) dan sinkronisasi data setelah mutasi
 - Auto-logout bila token invalid/expired
 
+## Kepatuhan Ketentuan UCP 2 (Android)
+| Ketentuan | Penerapan |
+|---|---|
+| Semua teks masuk **Resources** | Seluruh teks UI ada di `app/src/main/res/values/strings.xml`; Composable memakai `stringResource(...)`. Tidak ada teks hardcode di layout/Composable. |
+| Semua warna masuk **Resources** | Warna didefinisikan di `app/src/main/res/values/colors.xml` dan dipakai lewat `colorResource(...)` pada `Theme.kt` serta `MaterialTheme.colorScheme`. |
+| Semua gambar/ikon masuk **Resources** | Ikon launcher ada di `res/drawable/ic_launcher_foreground.xml` (warna memakai `@color/...`); ikon UI memakai `Icons` bawaan Material. |
+| **Card** harus satu fungsi terpisah | Hanya ada satu komponen Card: `ui/components/TernakCard.kt`. Semua kartu (mis. `ui/components/HewanCard.kt`) memakai `TernakCard`. |
+| Tidak ada **HARDCODE** | Pesan error/sukses di ViewModel dibungkus `UiText` (`ui/common/UiText.kt`) berisi `@StringRes`, bukan literal. |
+| Layout **Jetpack Compose** | Seluruh layar memakai Compose + `Navigation Compose` + MVVM. |
+
 ## Cara Menjalankan
 
 ### 1) Backend (branch `backend`)

@@ -10,9 +10,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.ucp2.ternakku.R
+import com.ucp2.ternakku.ui.common.asString
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -28,10 +31,13 @@ fun RegisterScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Daftar Akun") },
+                title = { Text(stringResource(R.string.register_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Kembali")
+                        Icon(
+                            Icons.Default.ArrowBack,
+                            contentDescription = stringResource(R.string.cd_back)
+                        )
                     }
                 }
             )
@@ -46,13 +52,13 @@ fun RegisterScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                "Buat akun TernakKU",
+                stringResource(R.string.register_heading),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.primary
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                "Akun ini dipakai untuk masuk ke aplikasi.",
+                stringResource(R.string.register_subtitle),
                 style = MaterialTheme.typography.bodyMedium
             )
             Spacer(Modifier.height(24.dp))
@@ -60,8 +66,8 @@ fun RegisterScreen(
             OutlinedTextField(
                 value = state.registerUsername,
                 onValueChange = onUsernameChange,
-                label = { Text("Username") },
-                placeholder = { Text("Minimal 3 karakter, tanpa spasi") },
+                label = { Text(stringResource(R.string.label_username)) },
+                placeholder = { Text(stringResource(R.string.hint_username)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -70,7 +76,7 @@ fun RegisterScreen(
             OutlinedTextField(
                 value = state.registerEmail,
                 onValueChange = onEmailChange,
-                label = { Text("Email") },
+                label = { Text(stringResource(R.string.label_email)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
@@ -80,8 +86,8 @@ fun RegisterScreen(
             OutlinedTextField(
                 value = state.registerPassword,
                 onValueChange = onPasswordChange,
-                label = { Text("Password") },
-                placeholder = { Text("Minimal 8 karakter") },
+                label = { Text(stringResource(R.string.label_password)) },
+                placeholder = { Text(stringResource(R.string.hint_password_min)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 visualTransformation = PasswordVisualTransformation(),
@@ -92,7 +98,7 @@ fun RegisterScreen(
             OutlinedTextField(
                 value = state.registerConfirm,
                 onValueChange = onConfirmChange,
-                label = { Text("Konfirmasi Password") },
+                label = { Text(stringResource(R.string.label_confirm_password)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 visualTransformation = PasswordVisualTransformation(),
@@ -102,7 +108,7 @@ fun RegisterScreen(
             if (state.error != null) {
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    state.error,
+                    state.error.asString(),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -121,13 +127,13 @@ fun RegisterScreen(
                         color = MaterialTheme.colorScheme.onPrimary
                     )
                 } else {
-                    Text("Daftar")
+                    Text(stringResource(R.string.btn_register))
                 }
             }
 
             Spacer(Modifier.height(12.dp))
             TextButton(onClick = onBack) {
-                Text("Sudah punya akun? Kembali ke login")
+                Text(stringResource(R.string.login_prompt))
             }
         }
     }
