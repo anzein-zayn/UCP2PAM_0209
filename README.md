@@ -79,9 +79,10 @@ dan backend menolak aksi tersebut dengan **HTTP 403**.
 | `Hewan` | `Katalog` | Data katalog hewan (nama, jenis, tanggal_lahir, harga, status) |
 
 ## Dokumentasi API
-Koleksi Postman tersedia di branch `backend` pada folder
-`postman/TernakKU_UCP2PAM_0209.postman_collection.json` (memuat request CRUD,
-contoh login admin/user, dan skenario uji 401/403).
+Dokumentasi lengkap ada di branch `backend`:
+- `docs/API.md` — penjelasan endpoint, contoh request/response, cURL, dan skenario uji 401/403.
+- `postman/TernakKU_UCP2PAM_0209.postman_collection.json` — koleksi Postman siap import
+  (request CRUD, login admin/user, dan skenario keamanan).
 
 ## Penanganan Error Backend
 - Validasi input dengan `express-validator` (register, login, create/update hewan) → `400`.
