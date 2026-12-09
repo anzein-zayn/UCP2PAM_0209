@@ -2,28 +2,79 @@
   "info": {
     "_postman_id": "7c1f7a3e-2f4a-4c2b-9a1e-ternakku0209",
     "name": "TernakKU UCP2PAM_0209",
-    "description": "Koleksi pengujian REST API TernakKU (UCP 2 PAM 2026).\n\nCara pakai:\n1. Jalankan backend (npm start) di http://localhost:3000\n2. Jalankan request Login (admin) -> token tersimpan otomatis ke variable {{token}}\n3. Jalankan request katalog lainnya\n4. Untuk menguji authorization, jalankan Login (user) lalu coba Create -> harus 403",
+    "description": "Koleksi pengujian REST API TernakKU (UCP 2 PAM 2026).\n\nCara pakai:\n1. Jalankan backend (npm start) di http://localhost:3000 dan pastikan MySQL XAMPP menyala.\n2. Jalankan folder 01 - Auth: Login (admin) -> token masuk ke {{token}}, Login (user) -> token masuk ke {{userToken}}.\n3. Jalankan folder 02 - Katalog Hewan untuk CRUD.\n4. Jalankan folder 03 - Skenario Keamanan untuk membuktikan 401 (tanpa token / token invalid) dan 403 (role user).\n5. Bisa juga klik Run Collection untuk menjalankan semua request beserta test otomatis.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
+    { "key": "rootUrl", "value": "http://localhost:3000" },
     { "key": "token", "value": "" },
+    { "key": "userToken", "value": "" },
     { "key": "hewanId", "value": "1" }
   ],
   "item": [
     {
-      "name": "Auth",
+      "name": "00 - Health Check",
       "item": [
         {
-          "name": "Register",
+          "name": "Health Check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('server UP', () => pm.expect(res.status).to.eql('UP'));",
+                  "pm.test('database connected', () => pm.expect(res.database).to.eql('Connected'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{rootUrl}}/health",
+              "host": ["{{rootUrl}}"],
+              "path": ["health"]
+            },
+            "description": "Cek status server dan koneksi database. Tidak perlu token."
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 - Auth",
+      "item": [
+        {
+          "name": "Register (role otomatis user)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "const res = pm.response.json();",
+                  "pm.test('role user', () => pm.expect(res.data.role).to.eql('user'));",
+                  "pm.test('password tidak dikembalikan', () => pm.expect(res.data.password).to.be.undefined);"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"peternakbaru\",\n  \"email\": \"peternakbaru@mail.com\",\n  \"password\": \"rahasia123\"\n}"
+              "raw": "{\n  \"username\": \"peternak{{$timestamp}}\",\n  \"email\": \"peternak{{$timestamp}}@mail.com\",\n  \"password\": \"rahasia123\"\n}"
             },
-            "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] }
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            },
+            "description": "Daftar akun baru. Username minimal 3 karakter tanpa spasi, email valid, password minimal 8 karakter. Role otomatis user."
           }
         },
         {
@@ -36,6 +87,7 @@
                   "const res = pm.response.json();",
                   "if (res.token) { pm.collectionVariables.set('token', res.token); }",
                   "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('token diterima', () => pm.expect(res.token).to.be.a('string').and.not.empty);",
                   "pm.test('role admin', () => pm.expect(res.user.role).to.eql('admin'));"
                 ]
               }
@@ -48,7 +100,12 @@
               "mode": "raw",
               "raw": "{\n  \"email\": \"demo@ternakku.com\",\n  \"password\": \"demo123\"\n}"
             },
-            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login akun admin demo. Token otomatis disimpan ke variable {{token}}."
           }
         },
         {
@@ -59,7 +116,7 @@
               "script": {
                 "exec": [
                   "const res = pm.response.json();",
-                  "if (res.token) { pm.collectionVariables.set('token', res.token); }",
+                  "if (res.token) { pm.collectionVariables.set('userToken', res.token); }",
                   "pm.test('status 200', () => pm.response.to.have.status(200));",
                   "pm.test('role user', () => pm.expect(res.user.role).to.eql('user'));"
                 ]
@@ -73,7 +130,12 @@
               "mode": "raw",
               "raw": "{\n  \"email\": \"peternak@ternakku.com\",\n  \"password\": \"peternak123\"\n}"
             },
-            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login akun user demo. Token otomatis disimpan ke variable {{userToken}} (dipakai untuk uji 403)."
           }
         },
         {
@@ -93,13 +155,18 @@
               "mode": "raw",
               "raw": "{\n  \"email\": \"demo@ternakku.com\",\n  \"password\": \"passwordsalah\"\n}"
             },
-            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Menguji authentication: password salah harus ditolak dengan 401."
           }
         }
       ]
     },
     {
-      "name": "Katalog Hewan",
+      "name": "02 - Katalog Hewan",
       "item": [
         {
           "name": "Get All Hewan",
@@ -110,6 +177,7 @@
                 "exec": [
                   "pm.test('status 200', () => pm.response.to.have.status(200));",
                   "const res = pm.response.json();",
+                  "pm.test('data berupa array', () => pm.expect(res.data).to.be.an('array'));",
                   "if (res.data && res.data.length > 0) { pm.collectionVariables.set('hewanId', res.data[0].id); }"
                 ]
               }
@@ -117,20 +185,46 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": { "raw": "{{baseUrl}}/hewan", "host": ["{{baseUrl}}"], "path": ["hewan"] }
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/hewan",
+              "host": ["{{baseUrl}}"],
+              "path": ["hewan"]
+            },
+            "description": "Ambil semua katalog hewan. Wajib token JWT. ID data pertama otomatis disimpan ke {{hewanId}}."
           }
         },
         {
           "name": "Get Hewan by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('data hewan ada', () => pm.expect(res.data).to.be.an('object'));"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
             "url": {
               "raw": "{{baseUrl}}/hewan/{{hewanId}}",
               "host": ["{{baseUrl}}"],
               "path": ["hewan", "{{hewanId}}"]
-            }
+            },
+            "description": "Ambil detail satu hewan berdasarkan {{hewanId}}."
           }
         },
         {
@@ -142,6 +236,7 @@
                 "exec": [
                   "pm.test('status 201', () => pm.response.to.have.status(201));",
                   "const res = pm.response.json();",
+                  "pm.test('data tersimpan', () => pm.expect(res.data).to.be.an('object'));",
                   "if (res.data) { pm.collectionVariables.set('hewanId', res.data.id); }"
                 ]
               }
@@ -149,15 +244,21 @@
           ],
           "request": {
             "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"nama\": \"Sapi Limosin\",\n  \"jenis\": \"Sapi\",\n  \"tanggal_lahir\": \"2024-03-15\",\n  \"harga\": 25000000,\n  \"status\": \"tersedia\"\n}"
             },
-            "url": { "raw": "{{baseUrl}}/hewan", "host": ["{{baseUrl}}"], "path": ["hewan"] }
+            "url": {
+              "raw": "{{baseUrl}}/hewan",
+              "host": ["{{baseUrl}}"],
+              "path": ["hewan"]
+            },
+            "description": "Tambah hewan. Wajib token admin. ID hasil create otomatis disimpan ke {{hewanId}}."
           }
         },
         {
@@ -166,16 +267,21 @@
             {
               "listen": "test",
               "script": {
-                "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"]
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('nama terupdate', () => pm.expect(res.data.nama).to.eql('Sapi Limosin Super'));"
+                ]
               }
             }
           ],
           "request": {
             "method": "PUT",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"nama\": \"Sapi Limosin Super\",\n  \"jenis\": \"Sapi\",\n  \"tanggal_lahir\": \"2024-03-15\",\n  \"harga\": 27500000,\n  \"status\": \"terjual\"\n}"
@@ -184,7 +290,8 @@
               "raw": "{{baseUrl}}/hewan/{{hewanId}}",
               "host": ["{{baseUrl}}"],
               "path": ["hewan", "{{hewanId}}"]
-            }
+            },
+            "description": "Ubah data hewan. Wajib token admin."
           }
         },
         {
@@ -193,18 +300,77 @@
             {
               "listen": "test",
               "script": {
-                "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"]
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('pesan hapus', () => pm.expect(pm.response.json().message).to.include('dihapus'));"
+                ]
               }
             }
           ],
           "request": {
             "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
             "url": {
               "raw": "{{baseUrl}}/hewan/{{hewanId}}",
               "host": ["{{baseUrl}}"],
               "path": ["hewan", "{{hewanId}}"]
+            },
+            "description": "Hapus hewan. Wajib token admin."
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Skenario Keamanan",
+      "item": [
+        {
+          "name": "Get All tanpa token (harus 401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('status 401', () => pm.response.to.have.status(401));"]
+              }
             }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/hewan",
+              "host": ["{{baseUrl}}"],
+              "path": ["hewan"]
+            },
+            "description": "Layer authentication: tanpa header Authorization harus 401."
+          }
+        },
+        {
+          "name": "Get All token invalid (harus 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('status 403', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "token-tidak-valid", "type": "string" }]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/hewan",
+              "host": ["{{baseUrl}}"],
+              "path": ["hewan"]
+            },
+            "description": "Layer authentication: token tidak valid harus 403."
           }
         },
         {
@@ -222,9 +388,71 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nama\": \"Tanpa Token\",\n  \"jenis\": \"Sapi\",\n  \"tanggal_lahir\": \"2024-01-01\",\n  \"harga\": 1000\n}"
+              "raw": "{\n  \"nama\": \"Tanpa Token\",\n  \"jenis\": \"Sapi\",\n  \"tanggal_lahir\": \"2024-01-01\",\n  \"harga\": 1000,\n  \"status\": \"tersedia\"\n}"
             },
-            "url": { "raw": "{{baseUrl}}/hewan", "host": ["{{baseUrl}}"], "path": ["hewan"] }
+            "url": {
+              "raw": "{{baseUrl}}/hewan",
+              "host": ["{{baseUrl}}"],
+              "path": ["hewan"]
+            },
+            "description": "Menulis data tanpa token harus ditolak 401."
+          }
+        },
+        {
+          "name": "Create dengan token user (harus 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('pesan role', () => pm.expect(pm.response.json().message).to.include('role'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Tanpa Izin\",\n  \"jenis\": \"Sapi\",\n  \"tanggal_lahir\": \"2024-01-01\",\n  \"harga\": 1000,\n  \"status\": \"tersedia\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/hewan",
+              "host": ["{{baseUrl}}"],
+              "path": ["hewan"]
+            },
+            "description": "Layer authorization: token role user tidak boleh menambah data (403). Jalankan Login (user) dulu."
+          }
+        },
+        {
+          "name": "Delete dengan token user (harus 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('status 403', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/hewan/{{hewanId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["hewan", "{{hewanId}}"]
+            },
+            "description": "Layer authorization: token role user tidak boleh menghapus data (403)."
           }
         }
       ]

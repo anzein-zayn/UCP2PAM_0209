@@ -73,14 +73,19 @@ Body create/update:
 ## Kode Status yang Dipakai
 `200` sukses · `201` data dibuat · `400` validasi gagal · `401` belum login · `403` token invalid / role tidak berhak · `404` data/endpoint tidak ada · `500` error server
 
-## Dokumentasi API (Postman)
-Koleksi siap pakai ada di folder `postman/`:
+## Dokumentasi API
+
+Dokumentasi lengkap (endpoint, contoh request/response, cURL, skenario uji keamanan):
+[`docs/API.md`](docs/API.md)
+
+Koleksi Postman siap pakai ada di folder `postman/`:
 ```
 postman/TernakKU_UCP2PAM_0209.postman_collection.json
 ```
-Import ke Postman, jalankan **Auth → Login (admin)** terlebih dahulu (token otomatis
+Import ke Postman, jalankan **01 - Auth → Login (admin)** terlebih dahulu (token otomatis
 tersimpan ke variable `{{token}}`), lalu jalankan request katalog.
 Koleksi ini juga memuat skenario pengujian keamanan:
-- *Create tanpa token (harus 401)*
+- *Get All tanpa token (harus 401)*
+- *Get All token invalid (harus 403)*
 - *Login salah (harus 401)*
-- Login sebagai `peternak` lalu Create → harus **403** (authorization role).
+- Login sebagai `peternak` lalu Create/Delete → harus **403** (authorization role).
